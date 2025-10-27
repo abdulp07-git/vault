@@ -1,0 +1,158 @@
+version: ""
+networks:
+  vault-network:
+    driver: bridge
+    ipam:
+     config:
+       - subnet: 172.20.0.0/16
+         gateway: 172.20.0.1
+services:
+  vault-node-01:
+    image: hashicorp/vault:1.20.2
+    container_name: vault-node-01
+    hostname: vault-node-01
+    ports:
+      - 9001:8200
+      - 8001:8201
+    networks:
+      vault-network:
+        ipv4_address: 172.20.0.11
+    volumes:
+      - ./logs:/vault/logs/:rw
+      - ./data/node/01:/vault/data/:rw
+      - ./config:/vault/config/:rw
+      - ./certs:/certs/:rw
+    environment:
+      VAULT_ADDR: "http://172.20.0.11:8200"
+      VAULT_CLUSTER_ADDR: "http://172.20.0.11:8201"
+      VAULT_REDIRECT_ADDR: "http://172.20.0.11:8200"
+    cap_add:
+      - IPC_LOCK
+    command: server
+    restart: always
+    entrypoint: vault server -config /vault/config/config-node-01.hcl
+
+  vault-node-03:
+    image: hashicorp/vault:1.20.2
+    container_name: vault-node-03
+    hostname: vault-node-03
+    ports:
+      - 9003:8200
+      - 8003:8201
+    networks:
+      vault-network:
+        ipv4_address: 172.20.0.13
+    volumes:
+      - ./logs:/vault/logs/:rw
+      - ./data/node/03:/vault/data/:rw
+      - ./config:/vault/config/:rw
+      - ./certs:/certs/:rw
+    environment:
+      VAULT_ADDR: "http://172.20.0.13:8200"
+      VAULT_CLUSTER_ADDR: "http://172.20.0.13:8201"
+      VAULT_REDIRECT_ADDR: "http://172.20.0.13:8200"
+    cap_add:
+      - IPC_LOCK
+    command: server
+    restart: always
+    entrypoint: vault server -config /vault/config/config-node-03.hcl
+    depends_on:
+      - vault-node-01
+
+  vault-node-05:
+    image: hashicorp/vault:1.20.2
+    container_name: vault-node-05
+    hostname: vault-node-05
+    ports:
+      - 9005:8200
+      - 8005:8201
+    networks:
+      vault-network:
+        ipv4_address: 172.20.0.15
+    volumes:
+      - ./logs:/vault/logs/:rw
+      - ./data/node/05:/vault/data/:rw
+      - ./config:/vault/config/:rw
+      - ./certs:/certs/:rw
+    environment:
+      VAULT_ADDR: "http://172.20.0.15:8200"
+      VAULT_CLUSTER_ADDR: "http://172.20.0.15:8201"
+      VAULT_REDIRECT_ADDR: "http://172.20.0.15:8200"
+    cap_add:
+      - IPC_LOCK
+    command: server
+    restart: always
+    entrypoint: vault server -config /vault/config/config-node-05.hcl
+    depends_on:
+      - vault-node-01
+
+  vault-node-07:
+    image: hashicorp/vault:1.20.2
+    container_name: vault-node-07
+    hostname: vault-node-07
+    ports:
+      - 9007:8200
+      - 8007:8201
+    networks:
+      vault-network:
+        ipv4_address: 172.20.0.17
+    volumes:
+      - ./logs:/vault/logs/:rw
+      - ./data/node/07:/vault/data/:rw
+      - ./config:/vault/config/:rw
+      - ./certs:/certs/:rw
+    environment:
+      VAULT_ADDR: "http://172.20.0.17:8200"
+      VAULT_CLUSTER_ADDR: "http://172.20.0.17:8201"
+      VAULT_REDIRECT_ADDR: "http://172.20.0.17:8200"
+    cap_add:
+      - IPC_LOCK
+    command: server
+    restart: always
+    entrypoint: vault server -config /vault/config/config-node-07.hcl
+    depends_on:
+      - vault-node-01
+
+  vault-node-09:
+    image: hashicorp/vault:1.20.2
+    container_name: vault-node-09
+    hostname: vault-node-09
+    ports:
+      - 9009:8200
+      - 8009:8201
+    networks:
+      vault-network:
+        ipv4_address: 172.20.0.19
+    volumes:
+      - ./logs:/vault/logs/:rw
+      - ./data/node/09:/vault/data/:rw
+      - ./config:/vault/config/:rw
+      - ./certs:/certs/:rw
+    environment:
+      VAULT_ADDR: "http://172.20.0.19:8200"
+      VAULT_CLUSTER_ADDR: "http://172.20.0.19:8201"
+      VAULT_REDIRECT_ADDR: "http://172.20.0.19:8200"
+    cap_add:
+      - IPC_LOCK
+    command: server
+    restart: always
+    entrypoint: vault server -config /vault/config/config-node-09.hcl
+    depends_on:
+      - vault-node-01
+
+ #This portion helps to unlock the vault
+  vault-init:
+      image: hashicorp/vault:1.20.2
+      container_name: vault-init
+      networks:
+        vault-network:
+          ipv4_address: 172.20.0.20
+      environment:
+        MY_VAULT_TOKEN: "jctoken1234"
+      volumes:
+        - ./keys:/vault/file/:r
+        - ./vault-init.sh:/usr/local/bin/vault-init.sh
+      command: /usr/local/bin/vault-init.sh http://vault-node-01:8200 http://vault-node-03:8200 http://vault-node-05:8200 http://vault-node-07:8200 http://vault-node-09:8200
+      restart: on-failure
+      depends_on:
+        - vault-node-01

@@ -1,0 +1,19 @@
+Key                     Value
+---                     -----
+Seal Type               shamir
+Initialized             true
+Sealed                  false
+Total Shares            5
+Threshold               3
+Version                 1.20.2
+Build Date              2025-08-05T19:05:39Z
+Storage Type            raft
+Cluster Name            jc_vault_cluster
+Cluster ID              55d135c9-aef5-e050-8320-9f46bc7cbf0f
+Removed From Cluster    false
+HA Enabled              true
+HA Cluster              https://172.20.0.11:8201
+HA Mode                 standby
+Active Node Address     http://172.20.0.11:8200
+Raft Committed Index    1259
+Raft Applied Index      1259
